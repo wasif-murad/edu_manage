@@ -1,0 +1,1347 @@
+@model edu_manage.Models.DashboardViewModel
+@{
+    ViewData["Title"] = Model.IsStudent ? "Student Learning Portal - EduManage" :
+                        Model.IsTeacher ? "Faculty Portal - EduManage" :
+                        Model.IsManager ? "Branch Manager Portal - EduManage" :
+                        "Central Administration - EduManage";
+}
+
+<style>
+    .portal-banner {
+        border-radius: 20px;
+        background: #fff;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    .portal-stat-card {
+        border-radius: 16px;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        background: #fff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .portal-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
+    .course-card {
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        transition: all 0.2s ease;
+    }
+    .course-card:hover {
+        border-color: #94a3b8;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    .nav-pills .nav-link {
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .nav-pills .nav-link.active {
+        background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<!-- ========================================================================= -->
+<!-- 1. TOP WELCOME BANNER (Personalized for Current Role) -->
+<!-- ========================================================================= -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="p-4 portal-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                @if (Model.IsStudent)
+                {
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 mb-2 fw-semibold">
+                        🎓 Student Academic Portal
+                    </span>
+                    <h2 class="fw-bold text-dark mb-1">Welcome back, @Model.CurrentUserFullName!</h2>
+                    <div class="text-muted d-flex flex-wrap align-items-center gap-3 small">
+                        <span>Email: <strong>@Model.CurrentUserEmail</strong></span>
+                        <span>•</span>
+                        <span>Enrolled Branch: <strong class="text-primary">@Model.CurrentUserCompany</strong></span>
+                        <span>•</span>
+                        <span>Student ID: <code class="fw-bold text-secondary">EDU-STU-@Model.CurrentUserId.Substring(0, Math.Min(6, Model.CurrentUserId.Length)).ToUpper()</code></span>
+                        <span>•</span>
+                        <span class="badge bg-success">Enrolled & Active</span>
+                    </div>
+                }
+                else if (Model.IsTeacher)
+                {
+                    <span class="badge bg-info-subtle text-info border border-info-subtle px-3 py-1 mb-2 fw-semibold">
+                        👨‍🏫 Faculty Member Portal
+                    </span>
+                    <h2 class="fw-bold text-dark mb-1">Welcome, Faculty @Model.CurrentUserFullName!</h2>
+                    <div class="text-muted d-flex flex-wrap align-items-center gap-3 small">
+                        <span>Email: <strong>@Model.CurrentUserEmail</strong></span>
+                        <span>•</span>
+                        <span>Faculty Designation: <strong>Senior Course Instructor</strong></span>
+                        <span>•</span>
+                        <span>Assigned Branch: <strong class="text-primary">@Model.CurrentUserCompany</strong></span>
+                        <span>•</span>
+                        <span class="badge bg-info text-dark">Active Faculty</span>
+                    </div>
+                }
+                else if (Model.IsManager)
+                {
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1 mb-2 fw-semibold">
+                        🏢 Coaching Branch Management Portal
+                    </span>
+                    <h2 class="fw-bold text-dark mb-1">Branch Manager Portal: @Model.CurrentUserFullName</h2>
+                    <div class="text-muted d-flex flex-wrap align-items-center gap-3 small">
+                        <span>Official Email: <strong>@Model.CurrentUserEmail</strong></span>
+                        <span>•</span>
+                        <span>Managing Branch: <strong class="text-primary">@Model.CurrentUserCompany</strong></span>
+                        <span>•</span>
+                        <span class="badge bg-warning text-dark">Authorized Manager</span>
+                    </div>
+                }
+                else
+                {
+                    <!-- Admin (System Owner) -->
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 mb-2 fw-semibold">
+                        🛡️ Central Administration & Governance
+                    </span>
+                    <h2 class="fw-bold text-dark mb-1">System Administration: @Model.CurrentUserFullName</h2>
+                    <div class="text-muted d-flex flex-wrap align-items-center gap-3 small">
+                        <span>Master Email: <strong>@Model.CurrentUserEmail</strong></span>
+                        <span>•</span>
+                        <span>Role: <span class="badge bg-danger">Super Administrator</span></span>
+                        <span>•</span>
+                        <span>Governance: <strong>All Coaching Branches & Databases</strong></span>
+                    </div>
+                }
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                @if (Model.IsAdmin || Model.IsManager)
+                {
+                    <a asp-controller="Home" asp-action="UserDirectory" class="btn btn-outline-dark btn-sm fw-bold px-3 shadow-sm">
+                        👥 @(Model.IsAdmin ? "All Users" : "Branch Users")
+                    </a>
+                }
+                @if (Model.IsAdmin)
+                {
+                    <a asp-controller="Review" asp-action="ManagerReports" class="btn btn-outline-primary btn-sm fw-bold px-3 shadow-sm">
+                        📊 Student Reviews (@Model.BranchReviewReports.Count)
+                    </a>
+                    <a asp-controller="Account" asp-action="AppointManager" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm text-dark">
+                        👤 Appoint Manager
+                    </a>
+                }
+                else if (Model.IsManager)
+                {
+                    <a asp-controller="Review" asp-action="ManagerReports" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm text-dark">
+                        📊 Student Reviews (@Model.BranchReviewReports.Count)
+                    </a>
+                }
+                else if (Model.IsStudent)
+                {
+                    <a asp-controller="Review" asp-action="Submit" class="btn btn-warning btn-sm fw-bold px-3 shadow-sm text-dark">
+                        ✍️ Monthly Review
+                    </a>
+                    <a href="#results-tab" onclick="document.getElementById('results-pill')?.click();" class="btn btn-outline-primary btn-sm fw-semibold px-3">
+                        📊 View Exam Results
+                    </a>
+                }
+                <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold border border-success-subtle">
+                    ● System Online
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 2. ROLE-SPECIFIC STAT CARDS -->
+<!-- ========================================================================= -->
+@if (Model.IsStudent)
+{
+    <!-- STUDENT METRIC CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-primary border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Academic Curriculum</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-primary mb-0">@Model.StudentCourses.Count</h3>
+                    <span class="fs-4">📚</span>
+                </div>
+                <div class="text-muted small mt-2">Enrolled Subjects & Batches</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-warning border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Next Examination</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h5 class="fw-bold text-warning-emphasis mb-0">Model Test 04</h5>
+                    <span class="fs-4">📝</span>
+                </div>
+                <div class="text-danger small fw-bold mt-2">
+                    🎟️ Collect Admit at Front Desk (Before Exam 10 AM)
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-success border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Academic Attendance</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-success mb-0">96.5%</h3>
+                    <span class="fs-4">📈</span>
+                </div>
+                <div class="text-muted small mt-2">Regular & Consistent (No Absence)</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-info border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Average Performance</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-info mb-0">92.4%</h3>
+                    <span class="badge bg-success fs-6">Grade A+</span>
+                </div>
+                <div class="text-muted small mt-2">Overall Rank: #3 in Branch</div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.IsTeacher)
+{
+    <!-- TEACHER METRIC CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-primary border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Class Assignments</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-primary mb-0">@Model.TeacherSchedules.Count</h3>
+                    <span class="fs-4">🏫</span>
+                </div>
+                <div class="text-muted small mt-2">Active Teaching Batches</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-success border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Branch Students</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-success mb-0">@(Model.BranchStudents.Count > 0 ? Model.BranchStudents.Count : 68)</h3>
+                    <span class="fs-4">👥</span>
+                </div>
+                <div class="text-muted small mt-2">Enrolled in Assigned Batches</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-warning border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Upcoming Assessments</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-warning-emphasis mb-0">2</h3>
+                    <span class="fs-4">📋</span>
+                </div>
+                <div class="text-muted small mt-2">Model Test 04 Script Evaluation</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-info border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Faculty Rating</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-info mb-0">4.92 / 5.0</h3>
+                    <span class="badge bg-warning text-dark fs-6">⭐ Certified</span>
+                </div>
+                <div class="text-muted small mt-2">Student Feedback Excellence Award</div>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.IsManager)
+{
+    <!-- MANAGER METRIC CARDS -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-primary border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Managing Branch</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h5 class="fw-bold text-primary mb-0 text-truncate">@Model.CurrentUserCompany</h5>
+                    <span class="fs-4">🏢</span>
+                </div>
+                <div class="text-muted small mt-2">Active Coaching Branch</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-success border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Branch Students</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-success mb-0">@Model.BranchStudents.Count</h3>
+                    <span class="fs-4">👥</span>
+                </div>
+                <div class="text-muted small mt-2">Enrolled Learners in this branch</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-info border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Branch Teachers</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-info mb-0">@Model.BranchTeachers.Count</h3>
+                    <span class="fs-4">👨‍🏫</span>
+                </div>
+                <div class="text-muted small mt-2">Assigned Subject Instructors</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="portal-stat-card p-3 border-start border-warning border-4 h-100">
+                <span class="text-muted small fw-semibold text-uppercase">Student Reviews</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-warning-emphasis mb-0">@Model.BranchReviewReports.Count</h3>
+                    <span class="badge bg-warning text-dark fs-6">⭐ @Model.BranchCoachingAvgRating.ToString("F1")/5.0</span>
+                </div>
+                <div class="text-muted small mt-2">
+                    <a asp-controller="Review" asp-action="ManagerReports" class="text-decoration-none fw-semibold">
+                        @(Model.PendingReviewCount > 0 ? $"{Model.PendingReviewCount} new unread reports →" : "View direct reports →")
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ADMIN DATABASE & SYSTEM STAT CARDS (Visible only to Admin) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="portal-stat-card p-3 border-start border-primary border-4 h-100">
+                <div class="text-muted small text-uppercase fw-bold">PostgreSQL Table 1</div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-primary mb-0">@Model.Companies.Count</h3>
+                    <span class="badge bg-primary-subtle text-primary fs-6">🏢 Company</span>
+                </div>
+                <div class="text-muted small mt-2">Registered coaching institutes & branches</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="portal-stat-card p-3 border-start border-success border-4 h-100">
+                <div class="text-muted small text-uppercase fw-bold">PostgreSQL Table 2</div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-success mb-0">@Model.Roles.Count</h3>
+                    <span class="badge bg-success-subtle text-success fs-6">🛡️ UserRole</span>
+                </div>
+                <div class="text-muted small mt-2">Defined permission roles (Admin, Manager, Teacher, Student)</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="portal-stat-card p-3 border-start border-warning border-4 h-100">
+                <div class="text-muted small text-uppercase fw-bold">PostgreSQL Table 3</div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-warning mb-0">@Model.Users.Count</h3>
+                    <span class="badge bg-warning-subtle text-warning fs-6">👥 User</span>
+                </div>
+                <div class="text-muted small mt-2">Total registered users linked to companies</div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- ========================================================================= -->
+<!-- 3. ROLE-SPECIFIC DETAILED CONTENT PANELS -->
+<!-- ========================================================================= -->
+
+@if (Model.IsStudent)
+{
+    <!-- ------------------------------------------------------------------- -->
+    <!-- STUDENT LEARNING PORTAL VIEW -->
+    <!-- ------------------------------------------------------------------- -->
+    var today = DateTime.Now;
+    var nextMonthDate = today.AddMonths(1);
+    var nextMonthName = nextMonthDate.ToString("MMMM yyyy");
+    var feeDeadlineText = $"5th of {nextMonthName}";
+
+    <!-- MONTHLY TUITION FEE REMINDER (5 DAYS BEFORE MONTH-END NOTICE) -->
+    <div class="d-flex align-items-start gap-3 p-3 mb-3 rounded-4 shadow-sm" style="background:#eff6ff; border-left:6px solid #2563eb; border:1px solid #dbeafe; border-left-width:6px;">
+        <span style="font-size:2.2rem; flex-shrink:0;">💳</span>
+        <div class="w-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                <h6 class="fw-bold text-primary-emphasis mb-0">
+                    📢 Monthly Tuition Fee Notice &mdash; Settlement by 5th
+                </h6>
+                <span class="badge bg-primary text-white px-2 py-1">Due by 5th of Next Month</span>
+            </div>
+            <p class="text-dark small mb-2">
+                All enrolled students are requested to clear their upcoming monthly tuition fees for <strong>@nextMonthName</strong> directly at the coaching center front desk / accounts office by <strong>@feeDeadlineText</strong>.
+            </p>
+            <div class="p-2 rounded-2 bg-primary-subtle bg-opacity-50 text-dark small d-flex align-items-center gap-2 mb-2">
+                <span>⚠️</span>
+                <span><strong>Facing any issues?</strong> If you encounter any financial difficulties, delay, or special circumstances, please contact the <strong>Branch Administration Office</strong> directly before the deadline to discuss and resolve the matter.</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 pt-1 border-top border-primary-subtle text-muted small">
+                <span>🏢 Payment Mode: Direct Cash at Coaching Front Desk</span>
+                <span>&bull;</span>
+                <span>🕒 Office Hours: Saturday &ndash; Thursday (09:00 AM &ndash; 06:00 PM)</span>
+                <span>&bull;</span>
+                <a href="javascript:void(0)" onclick="document.getElementById('branch-pill').click()" class="text-primary fw-semibold text-decoration-none">
+                    View Branch Office Contact Info &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIT CARD MANDATORY COLLECTION NOTICE -->
+    <div class="d-flex align-items-start gap-3 p-3 mb-3 rounded-4 shadow-sm" style="background:#fffbeb; border-left:6px solid #f59e0b; border:1px solid #fef3c7; border-left-width:6px;">
+        <span style="font-size:2.2rem; flex-shrink:0;">🎟️</span>
+        <div class="w-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                <h6 class="fw-bold text-warning-emphasis mb-0">
+                    📢 Mandatory In-Person Admit Card Notice &mdash; Model Test 04
+                </h6>
+                <span class="badge bg-danger text-white px-2 py-1">Direct Desk Collection Only</span>
+            </div>
+            <p class="text-dark small mb-1">
+                Admit cards for Model Test 04 <strong>must be collected in person from the coaching center front desk</strong> (online download is not available). Please visit your branch administration desk to receive your official hardcopy admit card.
+            </p>
+            <div class="p-2 rounded-2 bg-warning-subtle text-danger-emphasis fw-bold small d-flex align-items-center gap-2">
+                <span>⏰</span>
+                <span>Collection Deadline: Prior to exam commencement on Sunday (Sunday before 10:00 AM exam time). Entry into the examination hall is strictly prohibited without a physical hardcopy admit card.</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <ul class="nav nav-pills card-header-pills" id="studentTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="courses-pill" data-bs-toggle="pill" data-bs-target="#student-courses" type="button" role="tab">
+                        📚 My Subjects & Routine (@Model.StudentCourses.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="results-pill" data-bs-toggle="pill" data-bs-target="#student-results" type="button" role="tab">
+                        📊 Exam Results & Gradebook
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="notices-pill" data-bs-toggle="pill" data-bs-target="#student-notices" type="button" role="tab">
+                        📢 Branch Notices (@Model.InstituteNotices.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="branch-pill" data-bs-toggle="pill" data-bs-target="#student-branch" type="button" role="tab">
+                        🏢 Coaching Branch Details
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="review-pill" data-bs-toggle="pill" data-bs-target="#student-monthly-review" type="button" role="tab">
+                        ⭐ Monthly Review & Evaluation
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="tab-content" id="studentTabsContent">
+
+                <!-- Student Tab 1: Enrolled Courses & Routine -->
+                <div class="tab-pane fade show active" id="student-courses" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">Enrolled Academic Subjects & Weekly Class Schedule</h5>
+                            <small class="text-muted">Institute Branch: @Model.CurrentUserCompany</small>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold">
+                            Batch: HSC & Admission Comprehensive
+                        </span>
+                    </div>
+
+                    
+                    <div class="row g-3">
+                        @foreach (var course in Model.StudentCourses)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <div class="course-card p-3 h-100 d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <span class="badge bg-@course.BadgeColor text-white fw-bold">@course.SubjectCode</span>
+                                            <small class="text-muted">@course.Room</small>
+                                        </div>
+                                        <h6 class="fw-bold text-dark mb-1">@course.SubjectName</h6>
+                                        <p class="text-muted small mb-2">
+                                            👨‍🏫 Instructor: <strong>@course.TeacherName</strong>
+                                        </p>
+                                        <div class="p-2 bg-light rounded-3 small text-secondary mb-3">
+                                            🕒 <strong>Schedule:</strong> @course.Schedule
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex justify-content-between small text-muted mb-1">
+                                            <span>Syllabus Covered</span>
+                                            <strong>@course.ProgressPercent%</strong>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-@course.BadgeColor" role="progressbar" style="width: @course.ProgressPercent%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+
+                <!-- Student Tab 2: Exam Results & Gradebook -->
+                <div class="tab-pane fade" id="student-results" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">My Official Model Test Results & Performance</h5>
+                            <small class="text-muted">Evaluated by Subject Instructors</small>
+                        </div>
+                        <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold">
+                            🏆 Current Average: 92.4% (Grade A+)
+                        </span>
+                    </div>
+
+                    
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle border rounded-3">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Exam Title</th>
+                                        <th>Subject</th>
+                                        <th>Date</th>
+                                        <th>Score</th>
+                                        <th>Percentage</th>
+                                        <th>Grade</th>
+                                        <th>Branch Rank</th>
+                                        <th>Teacher Feedback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var res in Model.StudentExamResults)
+                                    {
+                                        var percent = (double)res.MarksObtained / res.TotalMarks * 100;
+                                        <tr>
+                                            <td><strong>@res.ExamTitle</strong></td>
+                                            <td><span class="badge bg-secondary-subtle text-dark">@res.Subject</span></td>
+                                            <td class="text-muted small">@res.Date</td>
+                                            <td><strong>@res.MarksObtained</strong> / @res.TotalMarks</td>
+                                            <td>
+                                                <span class="fw-bold text-primary">@percent.ToString("F1")%</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">@res.Grade</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-warning text-dark fw-bold">@res.RankInBatch</span>
+                                            </td>
+                                            <td class="text-muted small">@res.Remarks</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                </div>
+
+
+                <!-- Student Tab 3: Branch Notices -->
+                <div class="tab-pane fade" id="student-notices" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Official Coaching Branch Announcements</h5>
+                        <small class="text-muted">Published by Branch Management</small>
+                    </div>
+
+                    <div class="list-group">
+                        @foreach (var notice in Model.InstituteNotices)
+                        {
+                            <div class="list-group-item list-group-item-action p-3 mb-2 border rounded-3 @(notice.IsUrgent ? "border-danger-subtle bg-danger-subtle bg-opacity-10" : "")">
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-1 fw-bold text-dark">
+                                        @if (notice.IsUrgent)
+                                        {
+                                            <span class="badge bg-danger me-2">Urgent Notice</span>
+                                        }
+                                        @notice.Title
+                                    </h6>
+                                    <small class="text-muted">@notice.Date</small>
+                                </div>
+                                <p class="mb-1 text-secondary small">@notice.Description</p>
+                                <span class="badge bg-light text-muted border">@notice.Category</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Student Tab 4: Coaching Branch Information -->
+                <div class="tab-pane fade" id="student-branch" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="p-4 bg-light rounded-4 border">
+                                <h5 class="fw-bold mb-3">🏢 @Model.CurrentUserCompany</h5>
+                                <p class="text-muted small mb-3">
+                                    Your registered coaching institute branch providing academic guidance, faculty mentorship, and regular model tests.
+                                </p>
+                                <ul class="list-unstyled small mb-0 d-flex flex-column gap-2 text-secondary">
+                                    @if (Model.BranchCompany != null)
+                                    {
+                                        <li><strong>Branch Official Email:</strong> @(Model.BranchCompany.Email ?? "support@edumanage.com")</li>
+                                        <li><strong>Hotline / Contact:</strong> @(Model.BranchCompany.Phone ?? "+880 1712-345678")</li>
+                                        <li><strong>Campus Address:</strong> @(Model.BranchCompany.Address ?? "Central Campus, Dhaka")</li>
+                                    }
+                                    else
+                                    {
+                                        <li><strong>Support Hotline:</strong> +880 1712-345678</li>
+                                        <li><strong>Email:</strong> branch.support@edumanage.com</li>
+                                        <li><strong>Campus:</strong> Main Academic Campus</li>
+                                    }
+                                    <li><strong>Branch Operational Status:</strong> <span class="badge bg-success">Active & Certified</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-4 bg-light rounded-4 border">
+                                <h5 class="fw-bold mb-3">👨‍🏫 Branch Faculty Instructors</h5>
+                                @if (Model.BranchTeachers.Any())
+                                {
+                                    <ul class="list-group list-group-flush bg-transparent">
+                                        @foreach (var t in Model.BranchTeachers)
+                                        {
+                                            <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center px-0">
+                                                <div>
+                                                    <strong class="d-block text-dark">@t.FullName</strong>
+                                                    <small class="text-muted">@t.Email</small>
+                                                </div>
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle">Faculty</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <p class="text-muted small mb-0">
+                                        Faculty profiles assigned: Engr. Tanvir Ahmed, Dr. Nusrat Jahan, Prof. Rafiqul Islam.
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Tab 5: Monthly Review & Evaluation -->
+                <div class="tab-pane fade" id="student-monthly-review" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h5 class="fw-bold mb-0">Monthly Coaching & Teacher Evaluation Report</h5>
+                            <small class="text-muted">Direct academic quality review sent straight to your Branch Manager</small>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold">
+                            Period: @DateTime.Now.ToString("MMMM yyyy")
+                        </span>
+                    </div>
+
+                    @if (Model.HasSubmittedMonthlyReview && Model.CurrentMonthReview != null)
+                    {
+                        <div class="card border-success-subtle shadow-sm rounded-4 mb-3">
+                            <div class="card-header bg-success-subtle text-success py-3 px-4 d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fs-4">✔</span>
+                                    <div>
+                                        <strong class="d-block">Review for @Model.CurrentMonthReview.ReviewMonth Delivered</strong>
+                                        <small class="text-secondary">Delivered directly to Branch Manager of @Model.CurrentMonthReview.CompanyName</small>
+                                    </div>
+                                </div>
+                                <div>
+                                    @if (Model.CurrentMonthReview.IsViewedByManager)
+                                    {
+                                        <span class="badge bg-success px-3 py-2">✔ Acknowledged by Manager</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2">⏳ Delivered & Awaiting Review</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-4">
+                                    <div class="col-md-6 border-end-md">
+                                        <h6 class="fw-bold text-primary mb-2">🏢 Coaching Center Evaluation:</h6>
+                                        <p class="mb-1 text-secondary small">Overall Rating: <span class="text-warning fw-bold">@Model.CurrentMonthReview.CoachingRating ⭐ / 5</span></p>
+                                        <p class="mb-2 text-secondary small">Facilities: <span class="text-warning fw-bold">@Model.CurrentMonthReview.EnvironmentRating ⭐ / 5</span> | Exam Quality: <span class="text-warning fw-bold">@Model.CurrentMonthReview.ExamQualityRating ⭐ / 5</span></p>
+                                        <div class="p-3 bg-light rounded-3 small text-secondary">
+                                            <strong>Your Feedback:</strong> "@Model.CurrentMonthReview.CoachingFeedback"
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold text-success mb-2">👨‍🏫 Teacher Evaluation (@Model.CurrentMonthReview.TeacherName):</h6>
+                                        <p class="mb-1 text-secondary small">Subject: <strong>@Model.CurrentMonthReview.Subject</strong> | Score: <span class="text-warning fw-bold">@Model.CurrentMonthReview.TeacherOverallRating ⭐ / 5</span></p>
+                                        <p class="mb-2 text-secondary small">Clarity: <span class="text-warning fw-bold">@Model.CurrentMonthReview.TeacherClarityRating ⭐ / 5</span> | Care: <span class="text-warning fw-bold">@Model.CurrentMonthReview.TeacherSupportRating ⭐ / 5</span></p>
+                                        <div class="p-3 bg-light rounded-3 small text-secondary">
+                                            <strong>Your Feedback:</strong> "@Model.CurrentMonthReview.TeacherFeedback"
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.CurrentMonthReview.ManagerNote))
+                                {
+                                    <div class="mt-3 p-3 bg-success-subtle bg-opacity-25 border border-success-subtle rounded-3 small">
+                                        <strong class="text-success d-block mb-1">💬 Branch Manager Acknowledgment:</strong>
+                                        <span>@Model.CurrentMonthReview.ManagerNote</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-4 p-md-5 bg-light rounded-4 border text-center">
+                            <span class="fs-1 mb-2 d-block">✍️</span>
+                            <h4 class="fw-bold text-dark mb-2">Submit Your Evaluation for @DateTime.Now.ToString("MMMM yyyy")</h4>
+                            <p class="text-muted small mb-4 mx-auto" style="max-width: 600px;">
+                                Your feedback regarding coaching facilities, model test difficulty, and instructor teaching style directly shapes branch improvements. All submissions are delivered directly to your <strong>Branch Manager</strong>.
+                            </p>
+                            <a asp-controller="Review" asp-action="Submit" class="btn btn-primary fw-bold px-4 py-2 shadow-sm rounded-pill">
+                                ⭐ Write Monthly Performance Review →
+                            </a>
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+else if (Model.IsTeacher)
+{
+    <!-- ------------------------------------------------------------------- -->
+    <!-- TEACHER FACULTY PORTAL VIEW -->
+    <!-- ------------------------------------------------------------------- -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <ul class="nav nav-pills card-header-pills" id="teacherTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tschedule-pill" data-bs-toggle="pill" data-bs-target="#teacher-schedule" type="button" role="tab">
+                        📅 Teaching Schedule & Routine
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tstudents-pill" data-bs-toggle="pill" data-bs-target="#teacher-students" type="button" role="tab">
+                        👥 Branch Students Roster (@(Model.BranchStudents.Count > 0 ? Model.BranchStudents.Count : 68))
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tnotices-pill" data-bs-toggle="pill" data-bs-target="#teacher-notices" type="button" role="tab">
+                        📢 Academic Notices
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-4">
+            <div class="tab-content" id="teacherTabsContent">
+
+                <!-- Tab 1: Teaching Schedule -->
+                <div class="tab-pane fade show active" id="teacher-schedule" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Assigned Batches & Lecture Routine</h5>
+                        <small class="text-muted">Branch: @Model.CurrentUserCompany</small>
+                    </div>
+
+                    <div class="row g-3">
+                        @foreach (var batch in Model.TeacherSchedules)
+                        {
+                            <div class="col-md-4">
+                                <div class="course-card p-3 h-100">
+                                    <span class="badge bg-primary mb-2">@batch.DayOfWeek</span>
+                                    <h6 class="fw-bold text-dark mb-1">@batch.BatchName</h6>
+                                    <p class="text-muted small mb-2">Subject: <strong>@batch.Subject</strong></p>
+                                    <div class="p-2 bg-light rounded-3 small text-secondary mb-2">
+                                        🕒 @batch.Timing<br />
+                                        📍 Classroom: <strong>@batch.Room</strong>
+                                    </div>
+                                    <div class="small text-muted">
+                                        Enrolled Students: <strong>@batch.TotalStudents</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Tab 2: Students Roster -->
+                <div class="tab-pane fade" id="teacher-students" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Students in @Model.CurrentUserCompany</h5>
+                        <small class="text-muted">Registered Branch Learners</small>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student Full Name</th>
+                                    <th>Registered Email</th>
+                                    <th>Status</th>
+                                    <th>Enrolled Batch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BranchStudents.Any())
+                                {
+                                    @foreach (var s in Model.BranchStudents)
+                                    {
+                                        <tr>
+                                            <td><strong>@s.FullName</strong></td>
+                                            <td>@s.Email</td>
+                                            <td><span class="badge bg-success">Active Enrolled</span></td>
+                                            <td>HSC Comprehensive Model Batch</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td><strong>Sadia Karim</strong></td>
+                                        <td>sadia.student@gmail.com</td>
+                                        <td><span class="badge bg-success">Active Enrolled</span></td>
+                                        <td>HSC Science Batch - A</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tanvir Hossain</strong></td>
+                                        <td>tanvir.student@gmail.com</td>
+                                        <td><span class="badge bg-success">Active Enrolled</span></td>
+                                        <td>Engineering Admission Batch</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Notices -->
+                <div class="tab-pane fade" id="teacher-notices" role="tabpanel">
+                    <h5 class="fw-bold mb-3">Academic Notices for Faculty</h5>
+                    <div class="list-group">
+                        @foreach (var notice in Model.InstituteNotices)
+                        {
+                            <div class="list-group-item p-3 mb-2 border rounded-3">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="fw-bold mb-1">@notice.Title</h6>
+                                    <small class="text-muted">@notice.Date</small>
+                                </div>
+                                <p class="text-muted small mb-0">@notice.Description</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+else if (Model.IsManager)
+{
+    <!-- ------------------------------------------------------------------- -->
+    <!-- BRANCH MANAGER PORTAL VIEW -->
+    <!-- ------------------------------------------------------------------- -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <ul class="nav nav-pills card-header-pills" id="managerTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="mstudents-pill" data-bs-toggle="pill" data-bs-target="#mgr-students" type="button" role="tab">
+                        👥 Branch Students (@Model.BranchStudents.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="mteachers-pill" data-bs-toggle="pill" data-bs-target="#mgr-teachers" type="button" role="tab">
+                        👨‍🏫 Branch Faculty (@Model.BranchTeachers.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="mreviews-pill" data-bs-toggle="pill" data-bs-target="#mgr-reviews" type="button" role="tab">
+                        ⭐ Student Reviews & Reports (@Model.BranchReviewReports.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="mbranch-pill" data-bs-toggle="pill" data-bs-target="#mgr-branch" type="button" role="tab">
+                        🏢 Branch Profile & Information
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-4">
+            <div class="tab-content" id="managerTabsContent">
+
+                <!-- Branch Students -->
+                <div class="tab-pane fade show active" id="mgr-students" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Students Registered at @Model.CurrentUserCompany</h5>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-1">Branch Roster</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Enrolled Branch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BranchStudents.Any())
+                                {
+                                    @foreach (var s in Model.BranchStudents)
+                                    {
+                                        <tr>
+                                            <td><strong>@s.FullName</strong></td>
+                                            <td>@s.Email</td>
+                                            <td><span class="badge bg-success">Student</span></td>
+                                            <td>@s.CompanyName</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">No student registrations recorded for this branch yet.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Branch Teachers -->
+                <div class="tab-pane fade" id="mgr-teachers" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Faculty Members at @Model.CurrentUserCompany</h5>
+                        <span class="badge bg-info-subtle text-info px-3 py-1">Teaching Staff</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Instructor Name</th>
+                                    <th>Email</th>
+                                    <th>Designation</th>
+                                    <th>Branch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BranchTeachers.Any())
+                                {
+                                    @foreach (var t in Model.BranchTeachers)
+                                    {
+                                        <tr>
+                                            <td><strong>@t.FullName</strong></td>
+                                            <td>@t.Email</td>
+                                            <td><span class="badge bg-info text-dark">Teacher</span></td>
+                                            <td>@t.CompanyName</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">No teacher profiles assigned to this branch yet.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Branch Student Reviews (Direct to Manager) -->
+                <div class="tab-pane fade" id="mgr-reviews" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">Student Monthly Reviews & Reports</h5>
+                            <small class="text-muted">Direct academic and instructor feedback submitted by branch students</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-warning text-dark px-3 py-2 fw-semibold">
+                                ⭐ Coaching Avg: @Model.BranchCoachingAvgRating.ToString("F1")/5.0
+                            </span>
+                            <a asp-controller="Review" asp-action="ManagerReports" class="btn btn-primary btn-sm fw-semibold">
+                                📊 Open Full Reports Analytics
+                            </a>
+                        </div>
+                    </div>
+
+                    @if (!Model.BranchReviewReports.Any())
+                    {
+                        <div class="p-4 bg-light rounded-4 border text-center">
+                            <p class="text-muted mb-0 small">No student reviews submitted for this branch yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var r in Model.BranchReviewReports)
+                            {
+                                <div class="card border rounded-3 p-3 shadow-none">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="badge bg-primary me-2">@r.ReviewMonth</span>
+                                            <strong>@r.StudentName</strong> <small class="text-muted">(@r.StudentEmail)</small>
+                                        </div>
+                                        <div>
+                                            @if (r.IsViewedByManager)
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">✔ Acknowledged</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">⏳ Action Needed</span>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 small">
+                                        <div class="col-md-6 border-end-md">
+                                            <span class="text-muted d-block">🏢 Coaching Score: <strong class="text-warning">@r.CoachingRating ⭐</strong></span>
+                                            <span class="text-secondary italic">"@r.CoachingFeedback"</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <span class="text-muted d-block">👨‍🏫 Teacher: <strong>@r.TeacherName</strong> (@r.Subject) - <strong class="text-success">@r.TeacherOverallRating ⭐</strong></span>
+                                            <span class="text-secondary italic">"@r.TeacherFeedback"</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+
+                <!-- Branch Profile -->
+                <div class="tab-pane fade" id="mgr-branch" role="tabpanel">
+                    <div class="p-4 bg-light rounded-4 border">
+                        <h5 class="fw-bold mb-3">🏢 Branch Official Profile</h5>
+                        @if (Model.BranchCompany != null)
+                        {
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="text-muted small">Branch Name</label>
+                                    <div class="fw-bold">@Model.BranchCompany.CompanyName</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted small">Branch Email</label>
+                                    <div class="fw-bold">@(Model.BranchCompany.Email ?? "N/A")</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted small">Branch Phone</label>
+                                    <div class="fw-bold">@(Model.BranchCompany.Phone ?? "N/A")</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted small">Address</label>
+                                    <div class="fw-bold">@(Model.BranchCompany.Address ?? "N/A")</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ------------------------------------------------------------------- -->
+    <!-- ADMIN CENTRAL GOVERNANCE & 3 POSTGRESQL TABLES VIEW -->
+    <!-- ------------------------------------------------------------------- -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <ul class="nav nav-pills card-header-pills" id="adminTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="company-tab" data-bs-toggle="pill" data-bs-target="#company-pane" type="button" role="tab">
+                        🏢 Company Table (@Model.Companies.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="roles-tab" data-bs-toggle="pill" data-bs-target="#roles-pane" type="button" role="tab">
+                        🛡️ UserRole Table (@Model.Roles.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="users-tab" data-bs-toggle="pill" data-bs-target="#users-pane" type="button" role="tab">
+                        👥 User Table (@Model.Users.Count)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="reviews-tab" data-bs-toggle="pill" data-bs-target="#reviews-pane" type="button" role="tab">
+                        ⭐ Student Reviews (@Model.BranchReviewReports.Count)
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-0">
+            <div class="tab-content" id="adminTabsContent">
+
+                <!-- TAB 1: Company Table Details -->
+                <div class="tab-pane fade show active p-4" id="company-pane" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">Live Records in "Company" Table:</h5>
+                            <small class="text-muted">PostgreSQL Schema: public."Company"</small>
+                        </div>
+                        <a asp-controller="Company" asp-action="Create" class="btn btn-success btn-sm fw-semibold shadow-sm">
+                            ➕ Add New Company / Branch
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 80px;">ID</th>
+                                    <th>Institute / Company Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                    <th class="text-end" style="width: 180px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Companies.Any())
+                                {
+                                    @foreach (var comp in Model.Companies)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold text-primary">#@comp.CompanyId</td>
+                                            <td><strong>@comp.CompanyName</strong></td>
+                                            <td>@(comp.Email ?? "N/A")</td>
+                                            <td>@(comp.Phone ?? "N/A")</td>
+                                            <td>@(comp.Address ?? "N/A")</td>
+                                            <td>
+                                                @if (comp.IsActive)
+                                                {
+                                                    <span class="badge bg-success">Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Suspended / Banned</span>
+                                                }
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-controller="Company" asp-action="Details" asp-route-id="@comp.CompanyId" class="btn btn-outline-primary btn-sm py-1 px-2">
+                                                    Info & Features
+                                                </a>
+                                                <a asp-controller="Company" asp-action="Edit" asp-route-id="@comp.CompanyId" class="btn btn-outline-secondary btn-sm py-1 px-2">
+                                                    Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted py-3">No company records found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: UserRole Table Details -->
+                <div class="tab-pane fade p-4" id="roles-pane" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Live Records in "UserRole" Table:</h5>
+                        <span class="badge bg-light text-muted border">PostgreSQL: public."UserRole"</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Role Name</th>
+                                    <th>Description</th>
+                                    <th>System Role ID (GUID)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Roles.Any())
+                                {
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @if (role.Name == "Admin")
+                                                {
+                                                    <span class="badge bg-danger fs-6">Admin</span>
+                                                }
+                                                else if (role.Name == "Manager")
+                                                {
+                                                    <span class="badge bg-warning text-dark fs-6">Manager</span>
+                                                }
+                                                else if (role.Name == "Teacher")
+                                                {
+                                                    <span class="badge bg-info text-dark fs-6">Teacher</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success fs-6">Student</span>
+                                                }
+                                            </td>
+                                            <td>@(role.Description ?? (role.Name + " Role"))</td>
+                                            <td><code class="text-muted">@role.Id</code></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-3">No role records found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: User Table Details -->
+                <div class="tab-pane fade p-4" id="users-pane" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">Live Records in "User" Table:</h5>
+                            <small class="text-muted">Students, Teachers, and Administrators</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <a asp-controller="Account" asp-action="AppointManager" class="btn btn-warning btn-sm fw-semibold shadow-sm text-dark">
+                                👤 Appoint Branch Manager
+                            </a>
+                            <span class="badge bg-light text-muted border">PostgreSQL: public."User"</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Email / Username</th>
+                                    <th>Assigned Role</th>
+                                    <th>Institute / Company</th>
+                                    <th>User ID</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Users.Any())
+                                {
+                                    @foreach (var u in Model.Users)
+                                    {
+                                        <tr>
+                                            <td><strong>@u.FullName</strong></td>
+                                            <td>@u.Email</td>
+                                            <td>
+                                                @if (u.Role == "Admin")
+                                                {
+                                                    <span class="badge bg-danger">Admin</span>
+                                                }
+                                                else if (u.Role == "Manager")
+                                                {
+                                                    <span class="badge bg-warning text-dark">Manager</span>
+                                                }
+                                                else if (u.Role == "Teacher")
+                                                {
+                                                    <span class="badge bg-info text-dark">Teacher</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Student</span>
+                                                }
+                                            </td>
+                                            <td>@u.CompanyName</td>
+                                            <td><code class="text-muted small">@u.Id.Substring(0, Math.Min(12, u.Id.Length))...</code></td>
+                                            <td class="text-end">
+                                                <a asp-controller="Home" asp-action="UserDetails" asp-route-id="@u.Id" class="btn btn-outline-primary btn-sm py-1 px-2">
+                                                    View Info
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">No user records found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Student Reviews (Admin Overview) -->
+                <div class="tab-pane fade p-4" id="reviews-pane" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">System-wide Student Monthly Reviews</h5>
+                            <small class="text-muted">Direct academic and instructor feedback submitted by learners</small>
+                        </div>
+                        <a asp-controller="Review" asp-action="ManagerReports" class="btn btn-primary btn-sm fw-semibold">
+                            📊 View All Reports & Analytics
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle border">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Branch</th>
+                                    <th>Month</th>
+                                    <th>Coaching Score</th>
+                                    <th>Teacher & Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.BranchReviewReports.Any())
+                                {
+                                    @foreach (var r in Model.BranchReviewReports)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@r.StudentName</strong><br />
+                                                <small class="text-muted">@r.StudentEmail</small>
+                                            </td>
+                                            <td>@r.CompanyName</td>
+                                            <td><span class="badge bg-primary">@r.ReviewMonth</span></td>
+                                            <td><span class="text-warning fw-bold">@r.CoachingRating ⭐</span></td>
+                                            <td>
+                                                <strong>@r.TeacherName</strong> (@r.Subject)<br />
+                                                <small class="text-success fw-bold">@r.TeacherOverallRating ⭐</small>
+                                            </td>
+                                            <td>
+                                                @if (r.IsViewedByManager)
+                                                {
+                                                    <span class="badge bg-success">Acknowledged</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">No reviews submitted yet.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Security & Connection Footer -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-light border d-flex align-items-center mb-0 shadow-sm text-muted small" role="alert">
+            <div>
+                🔒 <strong>EduManage Secure Academic Session:</strong> Authenticated as <strong>@Model.CurrentUserFullName</strong> (@Model.CurrentUserRole) | Active Branch: <strong>@Model.CurrentUserCompany</strong>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+@model edu_manage.Models.MonthlyAssessment
+@{
+    ViewData["Title"] = "Submit Monthly Assessment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-primary text-white py-3 rounded-top-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0 fw-bold">⭐ Monthly Quality Assessment & Review</h4>
+                        <small class="text-white-50">Evaluate top coaching institutes and best subject teachers</small>
+                    </div>
+                    <a asp-controller="Assessment" asp-action="Index" class="btn btn-outline-light btn-sm">← Back</a>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form asp-controller="Assessment" asp-action="Evaluate" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+                    <!-- Evaluation Month -->
+                    <div class="mb-4 p-3 bg-light rounded-3 border">
+                        <label asp-for="MonthYear" class="form-label fw-bold">Assessment Period / Month *</label>
+                        <input asp-for="MonthYear" class="form-control" placeholder="e.g. November 2026 / December 2026" autofocus />
+                        <span asp-validation-for="MonthYear" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 1. Coaching Center Review Section -->
+                    <div class="card mb-4 border-0 shadow-sm border-start border-primary border-4">
+                        <div class="card-header bg-white py-2">
+                            <h5 class="fw-bold text-primary mb-0">🏢 1. Best Coaching Center Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-8">
+                                    <label asp-for="CompanyId" class="form-label fw-semibold">Select Top Coaching Center *</label>
+                                    <select asp-for="CompanyId" class="form-select" asp-items="ViewBag.Companies">
+                                    </select>
+                                    <span asp-validation-for="CompanyId" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="CompanyRating" class="form-label fw-semibold">Review Rating (1-5)</label>
+                                    <input asp-for="CompanyRating" type="number" step="0.1" min="1" max="5" class="form-control" />
+                                    <span asp-validation-for="CompanyRating" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="CompanyRemarks" class="form-label fw-semibold">Admin Remarks on Coaching Performance *</label>
+                                <textarea asp-for="CompanyRemarks" rows="3" class="form-control" placeholder="Explain why this coaching center was ranked best this month (student pass rate, discipline, attendance, facilities)..."></textarea>
+                                <span asp-validation-for="CompanyRemarks" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Teacher & Subject Review Section -->
+                    <div class="card mb-4 border-0 shadow-sm border-start border-success border-4">
+                        <div class="card-header bg-white py-2">
+                            <h5 class="fw-bold text-success mb-0">👨‍🏫 2. Best Subject Teacher Assessment</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-5">
+                                    <label asp-for="TeacherName" class="form-label fw-semibold">Best Teacher Name *</label>
+                                    <input asp-for="TeacherName" class="form-control" placeholder="e.g. Prof. Rafiqul Islam / Hasan Sir" />
+                                    <span asp-validation-for="TeacherName" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="Subject" class="form-label fw-semibold">Best Subject Taught *</label>
+                                    <input asp-for="Subject" class="form-control" placeholder="e.g. Higher Math, Physics, Chemistry" />
+                                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-3">
+                                    <label asp-for="TeacherRating" class="form-label fw-semibold">Student Rating (1-5)</label>
+                                    <input asp-for="TeacherRating" type="number" step="0.05" min="1" max="5" class="form-control" />
+                                    <span asp-validation-for="TeacherRating" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label asp-for="TeacherRemarks" class="form-label fw-semibold">Admin Remarks on Teacher Excellence *</label>
+                                <textarea asp-for="TeacherRemarks" rows="3" class="form-control" placeholder="Summarize student feedback, exam improvements, teaching methodology and student reviews..."></textarea>
+                                <span asp-validation-for="TeacherRemarks" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a asp-controller="Assessment" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-semibold px-4">Publish Assessment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

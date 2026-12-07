@@ -1,0 +1,62 @@
+[
+  {
+    "Id": "2e019d41-d5dc-4776-9be5-f50e5dedb043",
+    "StudentId": "sample-student-1",
+    "StudentName": "Sadia Karim",
+    "StudentEmail": "sadia.student@gmail.com",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "PaymentMonth": "October 2026",
+    "Amount": 1500,
+    "PaymentMethod": "bKash",
+    "TransactionId": "TRX-BKASH-892104",
+    "PaidAt": "2026-10-27T05:39:00.1979455Z",
+    "IsVerified": true,
+    "ManagerNote": "Verified via bKash merchant statement."
+  },
+  {
+    "Id": "bafcb93e-c3f1-4c74-8e99-e44d3d169315",
+    "StudentId": "sample-student-1",
+    "StudentName": "Sadia Karim",
+    "StudentEmail": "sadia.student@gmail.com",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "PaymentMonth": "November 2026",
+    "Amount": 1500,
+    "PaymentMethod": "bKash",
+    "TransactionId": "TRX-BKASH-932145",
+    "PaidAt": "2026-11-19T05:39:00.1980457Z",
+    "IsVerified": true,
+    "ManagerNote": "Verified."
+  },
+  {
+    "Id": "4b1aadaa-a567-4344-af7d-f06c6edf1d69",
+    "StudentId": "sample-student-2",
+    "StudentName": "Tanvir Hossain",
+    "StudentEmail": "tanvir.student@gmail.com",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "PaymentMonth": "September 2026",
+    "Amount": 1500,
+    "PaymentMethod": "Nagad",
+    "TransactionId": "TRX-NAGAD-554123",
+    "PaidAt": "2026-09-25T05:39:00.1980465Z",
+    "IsVerified": true,
+    "ManagerNote": "Verified."
+  },
+  {
+    "Id": "fd09278a-5037-40cd-a149-8fe206a9b55d",
+    "StudentId": "b0beb64d-4609-4e07-a795-b19eeb6792f1",
+    "StudentName": "Raquim Rahman",
+    "StudentEmail": "raquimrahman66@gmail.com",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "PaymentMonth": "October 2026",
+    "Amount": 1500,
+    "PaymentMethod": "bKash",
+    "TransactionId": "amdd-12232-ncdbvkbvs",
+    "PaidAt": "2026-11-26T05:46:23.8321428Z",
+    "IsVerified": false,
+    "ManagerNote": ""
+  }
+]

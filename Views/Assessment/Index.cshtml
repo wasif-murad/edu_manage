@@ -1,0 +1,167 @@
+@model List<edu_manage.Models.MonthlyAssessment>
+@{
+    ViewData["Title"] = "Monthly Assessment & Excellence Remarks";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var latest = Model.FirstOrDefault();
+    bool isAdmin = ViewBag.IsAdmin ?? false;
+    bool isManager = ViewBag.IsManager ?? false;
+    bool canManage = (ViewBag.CanManage as bool?) ?? (isAdmin || isManager);
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mt-3" role="alert">
+        <strong>✔ Published:</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Header -->
+<div class="row mt-4 mb-4">
+    <div class="col-12">
+        <div class="p-4 bg-white rounded-3 border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-1 mb-2 fw-semibold">
+                    ⭐ Quality Assurance & Recognition
+                </span>
+                <h2 class="fw-bold text-dark mb-1">Monthly Assessment & Remarks</h2>
+                <p class="text-muted mb-0">Official performance evaluations based on student reviews and administrative audits.</p>
+            </div>
+            @if (canManage)
+            {
+                <div>
+                    <a asp-controller="Assessment" asp-action="Evaluate" class="btn btn-primary fw-semibold shadow-sm">
+                        ➕ Submit Monthly Assessment
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (latest != null)
+{
+    <!-- Current Month Showcase -->
+    <div class="row g-4 mb-5">
+        <!-- 1. Best Coaching Center Card -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-top border-primary border-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fs-4">🏆</span>
+                        <h5 class="mb-0 fw-bold text-primary">Best Coaching Center of the Month</h5>
+                    </div>
+                    <span class="badge bg-primary fs-6">@latest.MonthYear</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="fw-bold mb-1 text-dark">🏢 @latest.CompanyName</h3>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Top Rated Institute</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-4 fw-bold text-warning">⭐ @latest.CompanyRating <span class="fs-6 text-muted">/ 5.0</span></div>
+                            <small class="text-muted">Review Score</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border-start border-primary border-3 mt-3">
+                        <small class="text-primary text-uppercase fw-bold d-block mb-1">💬 Admin Review & Remarks:</small>
+                        <p class="mb-0 text-dark fst-italic">"@latest.CompanyRemarks"</p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-muted small d-flex justify-content-between">
+                        <span>Evaluated by System Administration</span>
+                        <span>Published: @latest.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Best Teacher & Subject Card -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 border-top border-success border-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fs-4">👨‍🏫</span>
+                        <h5 class="mb-0 fw-bold text-success">Best Subject Teacher of the Month</h5>
+                    </div>
+                    <span class="badge bg-success fs-6">@latest.MonthYear</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="fw-bold mb-1 text-dark">🎓 @latest.TeacherName</h3>
+                            <span class="badge bg-info-subtle text-dark border border-info-subtle px-2 py-1">
+                                Subject: <strong>@latest.Subject</strong>
+                            </span>
+                        </div>
+                        <div class="text-end">
+                            <div class="fs-4 fw-bold text-warning">⭐ @latest.TeacherRating <span class="fs-6 text-muted">/ 5.0</span></div>
+                            <small class="text-muted">Student Satisfaction</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border-start border-success border-3 mt-3">
+                        <small class="text-success text-uppercase fw-bold d-block mb-1">💬 Student & Coaching Review Remarks:</small>
+                        <p class="mb-0 text-dark fst-italic">"@latest.TeacherRemarks"</p>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top text-muted small d-flex justify-content-between">
+                        <span>Recognized for Outstanding Pedagogy</span>
+                        <span>Subject Focus: @latest.Subject</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    @if (Model.Count > 1)
+    {
+        <div class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h5 class="mb-0 fw-bold">📜 Past Monthly Assessment Archive</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Month</th>
+                                <th>Best Coaching Center</th>
+                                <th>Coaching Rating</th>
+                                <th>Top Teacher</th>
+                                <th>Subject</th>
+                                <th>Teacher Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Skip(1))
+                            {
+                                <tr>
+                                    <td><strong class="text-primary">@item.MonthYear</strong></td>
+                                    <td>🏢 @item.CompanyName</td>
+                                    <td>⭐ @item.CompanyRating / 5.0</td>
+                                    <td>👨‍🏫 @item.TeacherName</td>
+                                    <td><span class="badge bg-light text-dark border">@item.Subject</span></td>
+                                    <td>⭐ @item.TeacherRating / 5.0</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info text-center py-4">
+        <h5>No assessment records published yet.</h5>
+        @if (canManage)
+        {
+            <a asp-controller="Assessment" asp-action="Evaluate" class="btn btn-primary mt-2">Publish First Monthly Assessment</a>
+        }
+    </div>
+}

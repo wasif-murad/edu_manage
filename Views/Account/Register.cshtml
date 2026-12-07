@@ -1,0 +1,390 @@
+@model edu_manage.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create an Account - EduManage";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .register-container {
+        max-width: 1100px;
+        margin: 20px auto 50px;
+    }
+    .register-card {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 25px 60px rgba(15, 23, 42, 0.08);
+        background: #fff;
+    }
+    .register-brand-panel {
+        background: linear-gradient(145deg, #0f172a 0%, #1e293b 50%, #0d6efd 100%);
+        color: white;
+        position: relative;
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+    }
+    .brand-glow-circle-1 {
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(13, 110, 253, 0.35) 0%, rgba(13, 110, 253, 0) 70%);
+        pointer-events: none;
+    }
+    .brand-glow-circle-2 {
+        position: absolute;
+        bottom: -80px;
+        left: -80px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(16, 185, 129, 0) 70%);
+        pointer-events: none;
+    }
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 20px;
+        font-size: 0.92rem;
+    }
+    .feature-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1.15rem;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .social-proof-card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-top: 25px;
+    }
+
+    /* Form Inputs & Styling */
+    .form-section-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+    .custom-input-group {
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        background-color: #fff;
+        overflow: hidden;
+    }
+    .custom-input-group:focus-within {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.12);
+    }
+    .custom-input-group .input-group-text {
+        background-color: #f8fafc;
+        border: none;
+        color: #64748b;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .custom-input-group .form-control, .custom-input-group .form-select {
+        border: none;
+        padding: 11px 14px;
+        font-size: 0.95rem;
+    }
+    .custom-input-group .form-control:focus, .custom-input-group .form-select:focus {
+        box-shadow: none;
+    }
+    .btn-register-submit {
+        background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        padding: 14px 28px;
+        border-radius: 12px;
+        box-shadow: 0 10px 24px rgba(13, 110, 253, 0.28);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-register-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(13, 110, 253, 0.38);
+        color: #fff;
+    }
+    .password-strength-bar {
+        height: 4px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+    .password-strength-fill {
+        height: 100%;
+        width: 0%;
+        transition: width 0.3s ease, background-color 0.3s ease;
+    }
+</style>
+
+<div class="register-container">
+    <div class="card register-card">
+        <div class="row g-0">
+            <!-- Left Side: Visual Brand & Community Showcase Panel -->
+            <div class="col-lg-5 register-brand-panel">
+                <div class="brand-glow-circle-1"></div>
+                <div class="brand-glow-circle-2"></div>
+
+                <div>
+                    <!-- Logo & Brand Header -->
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="badge bg-white text-primary p-2 rounded-3 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917l-7.5-3.5zM1 8.44l1-.4v3.136a5.5 5.5 0 0 0 4 5.318v-1.1A4.5 4.5 0 0 1 3 11.176V8.44z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 class="fw-bold mb-0 text-white" style="letter-spacing: -0.5px;">EduManage</h3>
+                            <small class="text-white-50 text-uppercase fw-semibold" style="letter-spacing: 1px;">Academic Management Portal</small>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-bold text-white mb-3" style="line-height: 1.35;">
+                        Empowering Scholars & Leading Coaching Networks
+                    </h4>
+                    <p class="text-light opacity-90 small mb-4 lead" style="line-height: 1.6; font-size: 0.95rem;">
+                        Register to connect with verified coaching branches, track your mock exam performance, access course modules, and prepare for top universities across Bangladesh.
+                    </p>
+
+                    <!-- Feature Highlights Checklist -->
+                    <div class="pt-2">
+                        <div class="feature-item">
+                            <div class="feature-icon-box">🏛️</div>
+                            <div>
+                                <strong class="d-block text-white">Premier Campus Alliances</strong>
+                                <span class="text-white-50 small">Inspired by the academic excellence of DU, BUET, JU, RU, and SUST.</span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon-box">📊</div>
+                            <div>
+                                <strong class="d-block text-white">Live Academic Progress</strong>
+                                <span class="text-white-50 small">Automated performance reports, attendance records, and teacher reviews.</span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon-box">🛡️</div>
+                            <div>
+                                <strong class="d-block text-white">Verified Single Account Policy</strong>
+                                <span class="text-white-50 small">Guaranteed security with 1 account per validated Gmail and mobile phone.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Proof Card -->
+                    <div class="social-proof-card">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="badge bg-warning text-dark fw-bold">⭐ 4.95 Rating</span>
+                            <small class="text-white-50">Quality Certified</small>
+                        </div>
+                        <small class="text-light opacity-90 d-block">
+                            "EduManage provides the cleanest coaching governance and student analytics nationwide."
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Footer Tag -->
+                <div class="pt-4 border-top border-white-50 small opacity-75 mt-4 d-flex justify-content-between">
+                    <span>EduManage Cloud Ecosystem</span>
+                    <span>Version 2026.1</span>
+                </div>
+            </div>
+
+            <!-- Right Side: The Clean, Modern Registration Form -->
+            <div class="col-lg-7 p-4 p-md-5 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2">
+                            ✨ Free Public Registration
+                        </span>
+                        <h2 class="fw-bold text-dark mb-1">Create Your Account</h2>
+                        <p class="text-muted small mb-0">Join as a verified Student or Teacher in just a minute.</p>
+                    </div>
+                    <div class="text-end d-none d-sm-block">
+                        <small class="text-muted d-block">Have an account?</small>
+                        <a asp-controller="Account" asp-action="Login" class="fw-bold text-primary text-decoration-none small">
+                            Sign In →
+                        </a>
+                    </div>
+                </div>
+
+                <form asp-controller="Account" asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3 rounded-3"></div>
+
+                    <!-- 1. Full Name -->
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-section-title">Full Name *</label>
+                        <div class="input-group custom-input-group">
+                            <span class="input-group-text">👤</span>
+                            <input asp-for="FullName" class="form-control" placeholder="e.g. Tanvir Ahmed / Nusrat Jahan" autofocus />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 2. Email / Gmail Address -->
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-section-title">Gmail / Email Address *</label>
+                        <div class="input-group custom-input-group">
+                            <span class="input-group-text">✉️</span>
+                            <input asp-for="Email" class="form-control" placeholder="your.name@gmail.com" />
+                        </div>
+                        <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">
+                            🔒 Strict 1-Account Rule: Each email can only be registered once.
+                        </small>
+                        <span asp-validation-for="Email" class="text-danger small d-block"></span>
+                    </div>
+
+                    <!-- 3. Mobile Phone Number -->
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-section-title">Mobile Phone Number *</label>
+                        <div class="input-group custom-input-group">
+                            <span class="input-group-text fw-bold text-dark">🇧🇩 +88</span>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="017XXXXXXXX" />
+                        </div>
+                        <small class="text-muted d-block mt-1" style="font-size: 0.78rem;">
+                            Must be an 11-digit Bangladeshi mobile number (strictly unique per user).
+                        </small>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small d-block"></span>
+                    </div>
+
+                    <!-- 4. Role & Institute Selection side-by-side -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Role" class="form-section-title">Account Role *</label>
+                            <div class="input-group custom-input-group">
+                                <span class="input-group-text">🎓</span>
+                                <select asp-for="Role" class="form-select" asp-items="ViewBag.Roles">
+                                </select>
+                            </div>
+                            <span asp-validation-for="Role" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CompanyId" class="form-section-title">Institute / Branch *</label>
+                            <div class="input-group custom-input-group">
+                                <span class="input-group-text">🏢</span>
+                                <select asp-for="CompanyId" class="form-select" asp-items="ViewBag.Companies">
+                                </select>
+                            </div>
+                            <span asp-validation-for="CompanyId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Password & Confirm Password side-by-side -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-section-title">Password *</label>
+                            <div class="input-group custom-input-group">
+                                <span class="input-group-text">🔒</span>
+                                <input asp-for="Password" id="passwordInput" class="form-control" placeholder="Min. 4 characters" oninput="checkStrength(this.value)" />
+                                <button type="button" class="btn btn-link text-muted px-2 border-0" onclick="togglePasswordVisibility('passwordInput')">
+                                    👁️
+                                </button>
+                            </div>
+                            <!-- Password Strength Indicator -->
+                            <div class="password-strength-bar">
+                                <div id="strengthFill" class="password-strength-fill"></div>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-section-title">Confirm Password *</label>
+                            <div class="input-group custom-input-group">
+                                <span class="input-group-text">✔</span>
+                                <input asp-for="ConfirmPassword" id="confirmPasswordInput" class="form-control" placeholder="Re-type password" />
+                                <button type="button" class="btn btn-link text-muted px-2 border-0" onclick="togglePasswordVisibility('confirmPasswordInput')">
+                                    👁️
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-register-submit w-100 mb-3 fs-6">
+                        ✨ Create My Account & Enter Portal
+                    </button>
+                </form>
+
+                <!-- Footer Navigation Links -->
+                <div class="pt-3 border-top text-center">
+                    <p class="text-muted small mb-2 d-sm-none">
+                        Already have an account? 
+                        <a asp-controller="Account" asp-action="Login" class="fw-bold text-primary text-decoration-none">Sign In here</a>
+                    </p>
+                    <p class="mb-0">
+                        <a asp-controller="Home" asp-action="Index" class="text-muted small text-decoration-none">
+                            ← Return to EduManage Home & Campus Showcase
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Password Visibility Toggle
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+            } else {
+                input.type = 'password';
+            }
+        }
+
+        // Real-time Password Strength Meter
+        function checkStrength(password) {
+            const fill = document.getElementById('strengthFill');
+            if (!password) {
+                fill.style.width = '0%';
+                return;
+            }
+
+            let score = 0;
+            if (password.length >= 4) score += 25;
+            if (password.length >= 8) score += 25;
+            if (/[0-9]/.test(password)) score += 25;
+            if (/[^A-Za-z0-9]/.test(password)) score += 25;
+
+            fill.style.width = score + '%';
+
+            if (score <= 25) {
+                fill.style.backgroundColor = '#ef4444'; // Red
+            } else if (score <= 50) {
+                fill.style.backgroundColor = '#f59e0b'; // Amber
+            } else if (score <= 75) {
+                fill.style.backgroundColor = '#3b82f6'; // Blue
+            } else {
+                fill.style.backgroundColor = '#10b981'; // Emerald Green
+            }
+        }
+    </script>
+}

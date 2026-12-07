@@ -1,0 +1,275 @@
+@model edu_manage.Models.FeePayment
+@{
+    ViewData["Title"] = "Monthly Fee Payment - EduManage";
+    bool alreadyPaid = ViewBag.AlreadyPaid != null;
+    bool isBlocked = ViewBag.IsBlocked ?? false;
+    int unpaidCount = ViewBag.UnpaidCount ?? 0;
+    string currentMonth = ViewBag.CurrentMonth ?? DateTime.Now.ToString("MMMM yyyy");
+    string prevMonth = ViewBag.PreviousMonth ?? DateTime.Now.AddMonths(-1).ToString("MMMM yyyy");
+    var history = ViewBag.PaymentHistory as List<edu_manage.Models.FeePayment> ?? new();
+}
+
+<style>
+    .fee-hero { background: linear-gradient(135deg, #1a56db 0%, #0e9f6e 100%); border-radius: 20px; color: #fff; }
+    .method-card { border: 2px solid #e2e8f0; border-radius: 14px; cursor: pointer; transition: all .2s; padding: 1rem; text-align: center; }
+    .method-card:hover, .method-card.selected { border-color: #1a56db; background: #eff6ff; }
+    .method-card input[type=radio] { display: none; }
+    .method-logo { font-size: 2rem; display: block; margin-bottom: .4rem; }
+    .history-row { border-radius: 10px; border: 1px solid #e2e8f0; }
+    .block-banner { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; border-radius: 16px; }
+    .warn-banner { background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff; border-radius: 16px; }
+    .admit-notice { border-left: 5px solid #f59e0b; background: #fffbeb; border-radius: 0 12px 12px 0; }
+</style>
+
+@* ── ADMIT CARD NOTICE ── *@
+<div class="admit-notice p-3 mb-4 d-flex align-items-start gap-3">
+    <span style="font-size:2rem;">🎟️</span>
+    <div>
+        <h6 class="fw-bold text-warning-emphasis mb-1">📢 Mandatory In-Person Admit Card Notice &mdash; Model Test 04</h6>
+        <p class="mb-1 text-dark small">
+            Admit cards for Model Test 04 <strong>must be collected in person directly from the coaching center front desk</strong> (online download is not available). Please visit the branch office to collect your hardcopy admit card.
+        </p>
+        <p class="mb-0 text-danger small fw-semibold">
+            ⏰ Collection Deadline: <strong>Prior to exam commencement on Sunday (Sunday before 10:00 AM exam time)</strong>. Entry into the examination hall is strictly prohibited without a physical hardcopy admit card.
+        </p>
+    </div>
+</div>
+
+@* ── PORTAL BLOCK BANNER ── *@
+@if (isBlocked)
+{
+    <div class="block-banner p-4 mb-4 d-flex align-items-center gap-3">
+        <span style="font-size:2.5rem;">🔒</span>
+        <div>
+            <h5 class="fw-bold mb-1">Portal Access Restricted</h5>
+            <p class="mb-1">
+                Your portal has been temporarily restricted due to <strong>@unpaidCount month(s) of outstanding fee</strong>.
+                Please pay the overdue amount to restore full access.
+            </p>
+            <small>After payment, your Branch Manager will verify and restore access within 24 hours.</small>
+        </div>
+    </div>
+}
+else if (unpaidCount == 1)
+{
+    <div class="warn-banner p-3 mb-4 d-flex align-items-center gap-3">
+        <span style="font-size:1.8rem;">⚠️</span>
+        <div>
+            <strong>Fee Due Reminder:</strong> Your fee for <strong>@prevMonth</strong> is still pending.
+            Please pay before it exceeds 1 month to avoid portal restriction.
+        </div>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@* ── HERO HEADER ── *@
+<div class="fee-hero p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">💳 Monthly Tuition Fee Payment</h4>
+            <p class="mb-0 opacity-75">@ViewBag.CompanyName &nbsp;•&nbsp; Student: <strong>@ViewBag.StudentName</strong></p>
+        </div>
+        <div class="text-end">
+            <div class="fs-5 fw-bold">৳ 1,500</div>
+            <small class="opacity-75">Monthly Fee Amount</small>
+        </div>
+    </div>
+</div>
+
+@* ── PAYMENT FORM ── *@
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+
+                @if (alreadyPaid)
+                {
+                    <div class="text-center py-4">
+                        <div style="font-size:4rem;">✅</div>
+                        <h5 class="fw-bold text-success mt-2">Fee Paid for @currentMonth</h5>
+                        <p class="text-muted">Transaction ID: <code>@((ViewBag.AlreadyPaid as edu_manage.Models.FeePayment)?.TransactionId)</code></p>
+                        <p class="text-muted small">
+                            Paid via <strong>@((ViewBag.AlreadyPaid as edu_manage.Models.FeePayment)?.PaymentMethod)</strong>
+                            on @((ViewBag.AlreadyPaid as edu_manage.Models.FeePayment)?.PaidAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt"))
+                        </p>
+                        @if ((ViewBag.AlreadyPaid as edu_manage.Models.FeePayment)?.IsVerified == true)
+                        {
+                            <span class="badge bg-success px-3 py-2">✔ Verified by Manager</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark px-3 py-2">⏳ Awaiting Manager Verification</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <h6 class="fw-bold mb-3">Pay for: <span class="text-primary">@currentMonth</span></h6>
+
+                    <form asp-action="Pay" asp-controller="Fee" method="post" id="feeForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Amount" value="1500" />
+                        <input type="hidden" name="StudentId" value="@Model.StudentId" />
+
+                        <!-- Month Selection -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold mb-1">Billing Month</label>
+                            <select name="PaymentMonth" class="form-select rounded-3 fw-semibold">
+                                @if (ViewBag.UnpaidMonths != null && (ViewBag.UnpaidMonths as List<string>)?.Any() == true)
+                                {
+                                    foreach (var m in (ViewBag.UnpaidMonths as List<string>)!)
+                                    {
+                                        <option value="@m" selected="@(m == ViewBag.SelectedMonth)">@m (Unpaid &mdash; ৳1,500)</option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="@currentMonth" selected>@currentMonth (৳1,500)</option>
+                                }
+                            </select>
+                            <div class="form-text">Choose which month's tuition fee you are clearing.</div>
+                        </div>
+
+                        @* Payment Method *@
+                        <label class="form-label fw-semibold mb-2">Select Payment Method</label>
+                        <div class="row g-2 mb-3" id="methodGroup">
+                            @foreach (var m in new[] { ("bKash", "🌸"), ("Nagad", "🟠"), ("Rocket", "🚀"), ("Bank Card", "💳") })
+                            {
+                                <div class="col-6 col-md-3">
+                                    <label class="method-card w-100 d-block" onclick="selectMethod('@m.Item1', this)">
+                                        <input type="radio" name="PaymentMethod" value="@m.Item1" />
+                                        <span class="method-logo">@m.Item2</span>
+                                        <span class="fw-semibold small">@m.Item1</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        @* bKash / Nagad info *@
+                        <div id="mobilePayInfo" class="alert alert-info small mb-3 d-none">
+                            📲 Send <strong>৳1,500</strong> to our institute number:
+                            <strong>01711-223344</strong> &nbsp;(Send Money / Pay Bill)<br />
+                            After completing the payment, enter the SMS Transaction ID below.
+                        </div>
+                        <div id="cardPayInfo" class="alert alert-info small mb-3 d-none">
+                            💳 Use the reference number from your bank card payment receipt.
+                        </div>
+
+                        @* Transaction ID *@
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-semibold mb-0">Transaction ID / Reference No.</label>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold text-primary" onclick="autoFillTrx()">
+                                    ✨ Auto-Fill Demo TrxID
+                                </button>
+                            </div>
+                            <input type="text" name="TransactionId" id="trxInput" class="form-control rounded-3"
+                                   placeholder="e.g. BK24AB12345 or TRX-BKASH-781290" required maxlength="60" />
+                            <div class="form-text">Enter the transaction ID from your payment receipt / SMS confirmation.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 mt-2" id="payBtn" disabled>
+                            💳 Submit Payment — ৳1,500
+                        </button>
+                        <small class="text-muted d-block mt-2 text-center">
+                            Your Branch Manager will verify within 24 hours after submission.
+                        </small>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* ── PAYMENT HISTORY SIDEBAR ── *@
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="fw-bold mb-0">📋 Payment History</h6>
+            </div>
+            <div class="card-body p-3">
+                @if (!history.Any())
+                {
+                    <div class="text-center text-muted py-4">
+                        <span style="font-size:2.5rem;">📭</span>
+                        <p class="mt-2 small">No payment records found.</p>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var p in history)
+                    {
+                        <div class="history-row p-3 mb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-semibold small">@p.PaymentMonth</div>
+                                    <div class="text-muted" style="font-size:.78rem;">@p.PaymentMethod &nbsp;|&nbsp; <code>@p.TransactionId</code></div>
+                                    <div class="text-muted" style="font-size:.75rem;">@p.PaidAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success small">৳@p.Amount.ToString("N0")</div>
+                                    @if (p.IsVerified)
+                                    {
+                                        <span class="badge bg-success" style="font-size:.7rem;">✔ Verified</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark" style="font-size:.7rem;">⏳ Pending</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        @* Fee schedule info card *@
+        <div class="card border-0 shadow-sm rounded-4 mt-3">
+            <div class="card-body p-3">
+                <h6 class="fw-bold mb-2">📌 Fee Policy</h6>
+                <ul class="list-unstyled small text-secondary mb-0">
+                    <li>✅ Monthly fee: <strong class="text-dark">৳1,500</strong></li>
+                    <li>✅ Due by the <strong class="text-dark">10th of each month</strong></li>
+                    <li>⚠️ 1 month overdue → Warning shown</li>
+                    <li>🔒 2+ months overdue → Portal restricted</li>
+                    <li>📞 Payment issues? Contact: <strong>01XXXXXXXXXX</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectMethod(name, el) {
+        document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        el.querySelector('input[type=radio]').checked = true;
+
+        const mobile = ['bKash', 'Nagad', 'Rocket'];
+        document.getElementById('mobilePayInfo').classList.toggle('d-none', !mobile.includes(name));
+        document.getElementById('cardPayInfo').classList.toggle('d-none', name !== 'Bank Card');
+        document.getElementById('payBtn').disabled = false;
+    }
+
+    function autoFillTrx() {
+        const randomNum = Math.floor(100000 + Math.random() * 900000);
+        const input = document.getElementById('trxInput');
+        if (input) {
+            input.value = 'TRX-BKASH-' + randomNum;
+        }
+    }
+</script>

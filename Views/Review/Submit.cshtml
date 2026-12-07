@@ -1,0 +1,379 @@
+@model edu_manage.Models.StudentMonthlyReview
+@{
+    ViewData["Title"] = "Monthly Performance Review - EduManage";
+    bool alreadySubmitted = ViewBag.AlreadySubmitted ?? false;
+    var existingReview = ViewBag.ExistingReview as edu_manage.Models.StudentMonthlyReview;
+    var teachers = ViewBag.Teachers as List<string> ?? new List<string>();
+    string currentMonth = ViewBag.CurrentMonth ?? DateTime.Now.ToString("MMMM yyyy");
+    string companyName = ViewBag.CompanyName ?? "EduManage Coaching Institute";
+}
+
+<style>
+    .review-container {
+        max-width: 950px;
+        margin: 20px auto 50px;
+    }
+    .review-card {
+        border-radius: 20px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        background: #fff;
+    }
+    .review-section-header {
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+    }
+    .rating-group {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+    .btn-submit-review {
+        background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+        border: none;
+        color: #fff;
+        font-weight: 700;
+        padding: 14px 28px;
+        border-radius: 12px;
+        box-shadow: 0 10px 24px rgba(13, 110, 253, 0.25);
+        transition: all 0.2s ease;
+    }
+    .btn-submit-review:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(13, 110, 253, 0.35);
+        color: #fff;
+    }
+    .star-select {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #f59e0b;
+    }
+</style>
+
+<div class="review-container">
+
+    <!-- Top Navigation & Alert -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a asp-controller="Home" asp-action="Dashboard" class="text-decoration-none text-muted small fw-semibold">
+                ← Back to Student Learning Portal
+            </a>
+            <h3 class="fw-bold text-dark mt-2 mb-0">Monthly Student Evaluation Report</h3>
+            <p class="text-muted small mb-0">Direct Academic & Instructional Quality Feedback for Branch Management</p>
+        </div>
+        <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-semibold">
+                📅 Period: @currentMonth
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <strong>Notice:</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (alreadySubmitted && existingReview != null)
+    {
+        <!-- =============================================================== -->
+        <!-- ALREADY SUBMITTED: Display Delivered Report to Student -->
+        <!-- =============================================================== -->
+        <div class="card review-card mb-4 border-success-subtle">
+            <div class="card-header bg-success-subtle text-success py-3 px-4 border-bottom rounded-top-4 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fs-4">✔</span>
+                    <div>
+                        <strong class="d-block">Review Submitted for @existingReview.ReviewMonth</strong>
+                        <small class="text-secondary">Delivered directly to Branch Manager of @existingReview.CompanyName</small>
+                    </div>
+                </div>
+                <div>
+                    @if (existingReview.IsViewedByManager)
+                    {
+                        <span class="badge bg-success px-3 py-2 fs-6">
+                            ✔ Viewed & Acknowledged by Manager
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+                            ⏳ Delivered & Awaiting Manager Review
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <!-- Coaching Part -->
+                    <div class="col-md-6 border-end-md">
+                        <h5 class="fw-bold text-primary mb-3">🏢 Coaching Institute Evaluation</h5>
+                        <ul class="list-unstyled d-flex flex-column gap-2 text-secondary small">
+                            <li><strong>Institute:</strong> @existingReview.CompanyName</li>
+                            <li><strong>Overall Coaching Rating:</strong> <span class="text-warning fw-bold">@existingReview.CoachingRating ⭐ out of 5</span></li>
+                            <li><strong>Classroom & Facilities:</strong> <span class="text-warning fw-bold">@existingReview.EnvironmentRating ⭐ out of 5</span></li>
+                            <li><strong>Model Test Standard:</strong> <span class="text-warning fw-bold">@existingReview.ExamQualityRating ⭐ out of 5</span></li>
+                        </ul>
+                        <div class="p-3 bg-light rounded-3 mt-3">
+                            <strong class="d-block text-dark small mb-1">Your Coaching Feedback:</strong>
+                            <p class="text-secondary small mb-0 italic">"@existingReview.CoachingFeedback"</p>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Part -->
+                    <div class="col-md-6">
+                        <h5 class="fw-bold text-success mb-3">👨‍🏫 Teacher Performance Evaluation</h5>
+                        <ul class="list-unstyled d-flex flex-column gap-2 text-secondary small">
+                            <li><strong>Evaluated Teacher:</strong> <strong>@existingReview.TeacherName</strong></li>
+                            <li><strong>Subject Taught:</strong> @existingReview.Subject</li>
+                            <li><strong>Concept Clarity Rating:</strong> <span class="text-warning fw-bold">@existingReview.TeacherClarityRating ⭐ out of 5</span></li>
+                            <li><strong>Student Care & Support:</strong> <span class="text-warning fw-bold">@existingReview.TeacherSupportRating ⭐ out of 5</span></li>
+                            <li><strong>Overall Teacher Score:</strong> <span class="text-warning fw-bold">@existingReview.TeacherOverallRating ⭐ out of 5</span></li>
+                        </ul>
+                        <div class="p-3 bg-light rounded-3 mt-3">
+                            <strong class="d-block text-dark small mb-1">Your Teacher Remarks:</strong>
+                            <p class="text-secondary small mb-0 italic">"@existingReview.TeacherFeedback"</p>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(existingReview.ManagerNote))
+                {
+                    <div class="mt-4 p-3 bg-success-subtle bg-opacity-25 border border-success-subtle rounded-3">
+                        <strong class="text-success d-block mb-1">💬 Branch Manager Note:</strong>
+                        <p class="text-dark small mb-0">@existingReview.ManagerNote</p>
+                    </div>
+                }
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="text-muted small mb-0">
+                        Monthly evaluations reset on the 1st of each calendar month. Next evaluation period opens on <strong>December 1, 2026</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- =============================================================== -->
+        <!-- REVIEW FORM: Submit Monthly Report Directly to Manager -->
+        <!-- =============================================================== -->
+        <div class="card review-card">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="alert alert-info border-info-subtle d-flex align-items-center gap-3 mb-4 rounded-3">
+                    <span class="fs-3">🛡️</span>
+                    <div>
+                        <strong class="d-block text-dark">Direct Manager Communication</strong>
+                        <span class="small text-secondary">
+                            Your constructive monthly feedback is sent directly to your <strong>Branch Manager</strong> to ensure high teaching standards, timely syllabus completion, and optimal study environments.
+                        </span>
+                    </div>
+                </div>
+
+                <form asp-controller="Review" asp-action="Submit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3"></div>
+
+                    <input type="hidden" asp-for="StudentId" />
+                    <input type="hidden" asp-for="StudentName" />
+                    <input type="hidden" asp-for="StudentEmail" />
+                    <input type="hidden" asp-for="CompanyId" />
+                    <input type="hidden" asp-for="CompanyName" />
+                    <input type="hidden" asp-for="ReviewMonth" />
+
+                    <!-- =================================================== -->
+                    <!-- SECTION 1: Coaching Institute Performance -->
+                    <!-- =================================================== -->
+                    <div class="review-section-header">
+                        <h4 class="fw-bold text-dark mb-1">1. Coaching Branch Evaluation</h4>
+                        <small class="text-muted">Branch: <strong>@companyName</strong> | Month: <strong>@currentMonth</strong></small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="CoachingRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    🏢 Overall Coaching Quality
+                                </label>
+                                <select asp-for="CoachingRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="CoachingRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="EnvironmentRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    🏛️ Classrooms & Study Library
+                                </label>
+                                <select asp-for="EnvironmentRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="EnvironmentRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="ExamQualityRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    📝 Model Test & Question Standard
+                                </label>
+                                <select asp-for="ExamQualityRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="ExamQualityRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="CoachingFeedback" class="form-label small fw-bold text-dark mb-1">
+                                Coaching Center Remarks & Improvement Suggestions *
+                            </label>
+                            <textarea asp-for="CoachingFeedback" rows="3" class="form-control" placeholder="Share your experience regarding model test timings, library study hours, campus cleanliness, or administrative support..."></textarea>
+                            <span asp-validation-for="CoachingFeedback" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- =================================================== -->
+                    <!-- SECTION 2: Teacher & Subject Performance -->
+                    <!-- =================================================== -->
+                    <div class="review-section-header mt-5">
+                        <h4 class="fw-bold text-dark mb-1">2. Subject Teacher Performance Evaluation</h4>
+                        <small class="text-muted">Rate your course instructor's teaching clarity and student support</small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="TeacherName" class="form-label small fw-bold text-dark mb-1">
+                                👨‍🏫 Select Subject Teacher *
+                            </label>
+                            <select asp-for="TeacherName" class="form-select" id="teacherSelect" onchange="autoFillSubject(this)">
+                                <option value="">-- Choose Course Instructor --</option>
+                                @foreach (var t in teachers)
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </select>
+                            <span asp-validation-for="TeacherName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Subject" class="form-label small fw-bold text-dark mb-1">
+                                📖 Subject Taught *
+                            </label>
+                            <input asp-for="Subject" id="subjectInput" class="form-control" placeholder="e.g. Higher Mathematics, Physics, Chemistry..." />
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="TeacherClarityRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    💡 Concept Clarity & Teaching
+                                </label>
+                                <select asp-for="TeacherClarityRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="TeacherClarityRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="TeacherSupportRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    🤝 Doubt Solving & Mentorship
+                                </label>
+                                <select asp-for="TeacherSupportRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="TeacherSupportRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="rating-group h-100">
+                                <label asp-for="TeacherOverallRating" class="form-label small fw-bold text-dark mb-1 d-block">
+                                    ⭐ Overall Teacher Performance
+                                </label>
+                                <select asp-for="TeacherOverallRating" class="form-select star-select">
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Exceptional)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Satisfactory)</option>
+                                    <option value="2">⭐⭐ (2 - Needs Improvement)</option>
+                                    <option value="1">⭐ (1 - Unsatisfactory)</option>
+                                </select>
+                                <span asp-validation-for="TeacherOverallRating" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="TeacherFeedback" class="form-label small fw-bold text-dark mb-1">
+                                Teacher Review Remarks & Specific Feedback *
+                            </label>
+                            <textarea asp-for="TeacherFeedback" rows="3" class="form-control" placeholder="Describe the teacher's explanation style, pacing of lectures, question-solving techniques, or any recommendation for the instructor..."></textarea>
+                            <span asp-validation-for="TeacherFeedback" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Submission Footer -->
+                    <div class="pt-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                        <div class="text-muted small">
+                            🔒 By submitting, this review will be officially delivered to your <strong>Branch Manager</strong>.
+                        </div>
+                        <button type="submit" class="btn btn-submit-review px-4">
+                            🚀 Submit Evaluation Directly to Manager
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function autoFillSubject(selectElem) {
+            const val = selectElem.value;
+            const subjInput = document.getElementById('subjectInput');
+            if (val.includes('Math')) {
+                subjInput.value = 'Higher Mathematics';
+            } else if (val.includes('Physics')) {
+                subjInput.value = 'Physics';
+            } else if (val.includes('Mechanics')) {
+                subjInput.value = 'Applied Mechanics';
+            } else if (val.includes('English')) {
+                subjInput.value = 'English for Admission';
+            } else if (val.includes('ICT')) {
+                subjInput.value = 'Information & Communication Tech (ICT)';
+            }
+        }
+    </script>
+}

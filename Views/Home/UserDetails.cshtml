@@ -1,0 +1,119 @@
+@model edu_manage.Models.UserDetailsViewModel
+@{
+    ViewData["Title"] = "User Profile - " + Model.FullName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-9 col-lg-7">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fs-4">
+                        @if (Model.Role == "Student")
+                        {
+                            <span>🎓</span>
+                        }
+                        else if (Model.Role == "Teacher")
+                        {
+                            <span>👨‍🏫</span>
+                        }
+                        else
+                        {
+                            <span>👑</span>
+                        }
+                    </span>
+                    <h5 class="mb-0 fw-bold">@Model.Role Profile Details</h5>
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">← Back to Dashboard</a>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fs-2 fw-bold" style="width: 70px; height: 70px;">
+                        @(string.IsNullOrEmpty(Model.FullName) ? "U" : Model.FullName[0].ToString().ToUpper())
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1">@Model.FullName</h4>
+                        <div class="d-flex align-items-center gap-2">
+                            @if (Model.Role == "Admin")
+                            {
+                                <span class="badge bg-danger fs-6">Admin (Owner)</span>
+                            }
+                            else if (Model.Role == "Manager")
+                            {
+                                <span class="badge bg-warning text-dark fs-6">Manager</span>
+                            }
+                            else if (Model.Role == "Teacher")
+                            {
+                                <span class="badge bg-info text-dark fs-6">Teacher</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success fs-6">Student</span>
+                            }
+                            <span class="badge bg-light text-muted border">ID: @Model.Id.Substring(0, Math.Min(8, Model.Id.Length))...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted text-uppercase fw-bold d-block mb-1">Email Address</small>
+                            <span class="fw-semibold text-dark">@Model.Email</span>
+                            @if (Model.EmailConfirmed)
+                            {
+                                <span class="badge bg-success ms-1 small">Verified</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted text-uppercase fw-bold d-block mb-1">Username</small>
+                            <span class="fw-semibold text-dark">@Model.UserName</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted text-uppercase fw-bold d-block mb-1">Phone Number</small>
+                            <span class="fw-semibold text-dark">@Model.PhoneNumber</span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted text-uppercase fw-bold d-block mb-1">Account Role</small>
+                            <span class="fw-semibold text-dark">@Model.Role Account</span>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-3">
+                            <small class="text-primary text-uppercase fw-bold d-block mb-1">Enrolled Coaching / Institute</small>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">🏢 @Model.CompanyName</h5>
+                                    <small class="text-muted">@Model.CompanyAddress</small>
+                                </div>
+                                @if (Model.CompanyId.HasValue)
+                                {
+                                    <a asp-controller="Company" asp-action="Details" asp-route-id="@Model.CompanyId.Value" class="btn btn-primary btn-sm">
+                                        View Company Info
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted">Registered in PostgreSQL Database (<code>edu_managedb</code>)</small>
+                    <a asp-controller="Home" asp-action="Dashboard" class="btn btn-secondary btn-sm">← Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

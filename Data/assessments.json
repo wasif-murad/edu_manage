@@ -1,0 +1,28 @@
+[
+  {
+    "Id": "4f5bce7e-5c81-40e2-bf21-2146a632ff99",
+    "MonthYear": "November 2026",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "CompanyRating": 4.9,
+    "CompanyRemarks": "This is the best coaching in Bangladesh.",
+    "TeacherName": "Professor Raquim Rahman",
+    "Subject": "Higher Math, Physics",
+    "TeacherRating": 4.95,
+    "TeacherRemarks": "Excellent performance.",
+    "CreatedAt": "2026-11-07T15:33:24.1508317Z"
+  },
+  {
+    "Id": "08cdc618-fe90-40b9-b2a7-817535227a13",
+    "MonthYear": "November 2026",
+    "CompanyId": 1,
+    "CompanyName": "EduManage Coaching Institute",
+    "CompanyRating": 4.9,
+    "CompanyRemarks": "Based on student reviews and administrative audits, this branch maintained a 96% attendance record, top-tier mock test results, and superior classroom discipline.",
+    "TeacherName": "Prof. Rafiqul Islam",
+    "Subject": "Higher Mathematics \u0026 Calculus",
+    "TeacherRating": 4.95,
+    "TeacherRemarks": "Rated best teacher by 98% of students this month for exceptional conceptual clarity in Calculus and friendly problem-solving sessions.",
+    "CreatedAt": "2026-11-07T15:30:58.8236705Z"
+  }
+]

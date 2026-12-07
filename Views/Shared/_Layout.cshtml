@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17365d" />
+
+    <title>@ViewData["Title"] - EduManage</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Main application stylesheet -->
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark em-navbar">
+            <div class="container">
+
+                <a class="navbar-brand d-flex align-items-center gap-2"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <span class="brand-icon">E</span>
+
+                    <span>
+                        EduManage
+                        <small class="brand-subtitle d-block">
+                            EDUCATION MANAGEMENT SYSTEM
+                        </small>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse"
+                     id="mainNavigation">
+
+                    <ul class="navbar-nav me-auto ms-lg-4">
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
+
+                        @if (User.Identity != null &&
+                             User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Home"
+                                   asp-action="Dashboard">
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            @if (User.IsInRole("Company"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Company"
+                                       asp-action="Dashboard">
+                                        Company Dashboard
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Admin") ||
+                                 User.IsInRole("Manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Review"
+                                       asp-action="ManagerReports">
+                                        Student Reports
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Company"
+                                       asp-action="Create">
+                                        Add Company
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Account"
+                                       asp-action="AppointManager">
+                                        Appoint Manager
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Student"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       asp-controller="Review"
+                                       asp-action="Submit">
+                                        Monthly Review
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-controller="Home"
+                               asp-action="Index"
+                               asp-fragment="partner-desk">
+                                For Institutions
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    <!-- ACCOUNT SECTION -->
+                    <div class="navbar-nav align-items-lg-center gap-2">
+
+                        @if (User.Identity != null &&
+                             User.Identity.IsAuthenticated)
+                        {
+                            <div class="account-indicator">
+                                <span class="account-status-dot"></span>
+
+                                <div>
+                                    <span class="account-name">
+                                        @User.Identity.Name
+                                    </span>
+
+                                    <small class="d-block text-white-50">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <text>Administrator</text>
+                                        }
+                                        else if (User.IsInRole("Manager"))
+                                        {
+                                            <text>Manager</text>
+                                        }
+                                        else if (User.IsInRole("Student"))
+                                        {
+                                            <text>Student</text>
+                                        }
+                                        else if (User.IsInRole("Teacher"))
+                                        {
+                                            <text>Teacher</text>
+                                        }
+                                        else if (User.IsInRole("Company"))
+                                        {
+                                            <text>Company</text>
+                                        }
+                                        else
+                                        {
+                                            <text>Member</text>
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+
+                                <button type="submit"
+                                        class="btn btn-outline-light btn-sm px-3">
+                                    Sign Out
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="btn btn-outline-light btn-sm px-3">
+                                Sign In
+                            </a>
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="btn btn-light btn-sm px-3 fw-semibold">
+                                Create Account
+                            </a>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main class="em-main">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="em-footer">
+
+        <div class="container">
+
+            <div class="row align-items-center gy-3">
+
+                <div class="col-md-6">
+                    <div class="footer-brand">
+                        EduManage
+                    </div>
+
+                    <small>
+                        Coaching Center Management System
+                    </small>
+                </div>
+
+                <div class="col-md-6 text-md-end">
+                    <small>
+                        &copy; 2026 EduManage. All rights reserved.
+                    </small>
+
+                    <div class="footer-links">
+                        <a asp-controller="Home"
+                           asp-action="Privacy">
+                            Privacy Policy
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

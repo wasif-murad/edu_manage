@@ -1,0 +1,72 @@
+@model edu_manage.Models.Company
+
+@{
+    ViewData["Title"] = "Company Dashboard";
+    var users = ViewBag.EnrolledUsers as IEnumerable<edu_manage.Models.UserDisplayItem>;
+}
+
+<h2 class="mt-4">🏢 @Model.CompanyName — Dashboard</h2>
+
+<div class="row mt-3">
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white fw-semibold">Contact Information</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Email:</strong> @Model.Email</li>
+                <li class="list-group-item"><strong>Phone:</strong> @Model.Phone</li>
+                <li class="list-group-item"><strong>Address:</strong> @Model.Address</li>
+                <li class="list-group-item">
+                    <strong>Status:</strong>
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Inactive</span>
+                    }
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold">
+                Enrolled Users
+                <span class="badge bg-light text-primary ms-2">Students: @ViewBag.TotalStudents</span>
+                <span class="badge bg-light text-primary ms-1">Teachers: @ViewBag.TotalTeachers</span>
+            </div>
+            <div class="card-body p-0">
+                @if (users != null && users.Any())
+                {
+                    <div class="table-responsive">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in users)
+                            {
+                                <tr>
+                                    <td>@user.FullName</td>
+                                    <td>@user.Email</td>
+                                    <td><span class="badge bg-secondary">@user.Role</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted p-3 mb-0">No users have been enrolled yet.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,271 @@
+@model List<edu_manage.Models.StudentMonthlyReview>
+@{
+    ViewData["Title"] = "Student Monthly Reviews & Reports - EduManage";
+    double avgCoaching = ViewBag.AvgCoaching ?? 5.0;
+    double avgTeacher = ViewBag.AvgTeacher ?? 5.0;
+    int totalReviews = ViewBag.TotalReviews ?? 0;
+    int pendingReviews = ViewBag.PendingReviews ?? 0;
+    bool isAdmin = ViewBag.IsAdmin ?? false;
+    string currentMonthFilter = ViewBag.CurrentMonthFilter ?? "All";
+    string currentTeacherFilter = ViewBag.CurrentTeacherFilter ?? "All";
+}
+
+<style>
+    .report-card {
+        border-radius: 18px;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        background: #fff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .report-card:hover {
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .kpi-card {
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+</style>
+
+<div class="container-fluid px-0">
+
+    <!-- Top Header & Breadcrumb -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <a asp-controller="Home" asp-action="Dashboard" class="text-muted small text-decoration-none fw-semibold">
+                ← Back to Management Dashboard
+            </a>
+            <h2 class="fw-bold text-dark mb-0 mt-1">Student Monthly Reviews & Quality Reports</h2>
+            <p class="text-muted small mb-0">Direct student evaluations of coaching operations, campus facilities, and instructor performance.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-secondary btn-sm fw-semibold">
+                Dashboard Overview
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <strong>✔ Success:</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- 1. KPI Analytics Overview -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card border-start border-primary border-4 h-100">
+                <span class="text-muted small fw-bold text-uppercase">Total Submissions</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-primary mb-0">@totalReviews</h3>
+                    <span class="fs-4">📊</span>
+                </div>
+                <div class="text-muted small mt-2">Student monthly evaluation reports</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card border-start border-warning border-4 h-100">
+                <span class="text-muted small fw-bold text-uppercase">Coaching Overall Score</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-warning-emphasis mb-0">@avgCoaching.ToString("F2") / 5.0</h3>
+                    <span class="fs-4">🏢</span>
+                </div>
+                <div class="text-muted small mt-2">Facilities & academic environment</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card border-start border-success border-4 h-100">
+                <span class="text-muted small fw-bold text-uppercase">Teacher Faculty Score</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-success mb-0">@avgTeacher.ToString("F2") / 5.0</h3>
+                    <span class="fs-4">👨‍🏫</span>
+                </div>
+                <div class="text-muted small mt-2">Teaching clarity & student care</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="kpi-card border-start border-info border-4 h-100">
+                <span class="text-muted small fw-bold text-uppercase">Pending Action</span>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <h3 class="fw-bold text-info mb-0">@pendingReviews</h3>
+                    <span class="badge bg-warning text-dark fs-6">@(pendingReviews > 0 ? "Requires Review" : "All Caught Up")</span>
+                </div>
+                <div class="text-muted small mt-2">Unacknowledged student reports</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Filter Bar -->
+    <div class="card border-0 shadow-sm mb-4 rounded-3">
+        <div class="card-body p-3">
+            <form method="get" asp-controller="Review" asp-action="ManagerReports" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <span class="fw-bold small text-secondary">Filter Reports:</span>
+                </div>
+                <div class="col-auto">
+                    <select name="month" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="All" selected="@(currentMonthFilter == "All")">All Months</option>
+                        <option value="November 2026" selected="@(currentMonthFilter == "November 2026")">November 2026</option>
+                        <option value="October 2026" selected="@(currentMonthFilter == "October 2026")">October 2026</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="teacher" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="All" selected="@(currentTeacherFilter == "All")">All Teachers</option>
+                        @foreach (var tName in (ViewBag.TeacherNames as List<string> ?? new List<string>()))
+                        {
+                            <option value="@tName" selected="@(currentTeacherFilter == tName)">@tName</option>
+                        }
+                    </select>
+                </div>
+                @if (currentMonthFilter != "All" || currentTeacherFilter != "All")
+                {
+                    <div class="col-auto">
+                        <a asp-controller="Review" asp-action="ManagerReports" class="btn btn-outline-secondary btn-sm">
+                            Clear Filters
+                        </a>
+                    </div>
+                }
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Reports Feed -->
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm p-5 text-center rounded-4">
+            <span class="fs-1 mb-2">📋</span>
+            <h5 class="fw-bold text-dark">No student reviews match the selected filter.</h5>
+            <p class="text-muted small mb-0">When students submit their monthly evaluations, their reports will show up here directly.</p>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-4">
+            @foreach (var review in Model)
+            {
+                <div class="card report-card">
+                    <!-- Report Card Header -->
+                    <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-primary fw-semibold">📅 @review.ReviewMonth</span>
+                                <h5 class="fw-bold text-dark mb-0">Student: @review.StudentName</h5>
+                                <span class="text-muted small">(@review.StudentEmail)</span>
+                            </div>
+                            <small class="text-muted">
+                                Institute: <strong>@review.CompanyName</strong> • Submitted: @review.CreatedAt.ToString("MMM dd, yyyy - hh:mm tt")
+                            </small>
+                        </div>
+                        <div>
+                            @if (review.IsViewedByManager)
+                            {
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fw-semibold">
+                                    ✔ Acknowledged by Manager
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 fw-semibold">
+                                    ⏳ Direct Action Required
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Report Card Body -->
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <!-- Left: Coaching Review -->
+                            <div class="col-md-6 border-end-md">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold text-primary mb-0">🏢 Coaching Center Evaluation</h6>
+                                    <span class="badge bg-warning text-dark fw-bold">@review.CoachingRating ⭐ / 5</span>
+                                </div>
+                                <div class="p-3 bg-light rounded-3 mb-3 small">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Classroom & Study Facilities:</span>
+                                        <strong>@review.EnvironmentRating ⭐</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Model Test Question Quality:</span>
+                                        <strong>@review.ExamQualityRating ⭐</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong class="d-block text-dark small mb-1">Student's Coaching Feedback:</strong>
+                                    <div class="p-3 bg-white border rounded-3 text-secondary small" style="min-height: 80px; line-height: 1.6;">
+                                        "@review.CoachingFeedback"
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Teacher Review -->
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <h6 class="fw-bold text-success mb-0">👨‍🏫 Teacher Evaluation</h6>
+                                        <small class="text-muted"><strong>@review.TeacherName</strong> (@review.Subject)</small>
+                                    </div>
+                                    <span class="badge bg-success text-white fw-bold">@review.TeacherOverallRating ⭐ / 5</span>
+                                </div>
+                                <div class="p-3 bg-light rounded-3 mb-3 small">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Conceptual Clarity & Explanation:</span>
+                                        <strong>@review.TeacherClarityRating ⭐</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Student Care & Doubt Solving:</span>
+                                        <strong>@review.TeacherSupportRating ⭐</strong>
+                                    </div>
+                                </div>
+                                <div>
+                                    <strong class="d-block text-dark small mb-1">Student's Teacher Feedback:</strong>
+                                    <div class="p-3 bg-white border rounded-3 text-secondary small" style="min-height: 80px; line-height: 1.6;">
+                                        "@review.TeacherFeedback"
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manager Acknowledgment & Notes Section -->
+                        <div class="mt-4 pt-3 border-top">
+                            @if (review.IsViewedByManager)
+                            {
+                                <div class="p-3 bg-success-subtle bg-opacity-25 border border-success-subtle rounded-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div>
+                                        <strong class="text-success small d-block">💬 Branch Manager Note:</strong>
+                                        <span class="small text-dark">@review.ManagerNote</span>
+                                    </div>
+                                    <small class="text-muted">
+                                        Acknowledged: @(review.ManagerViewedAt?.ToString("MMM dd, yyyy") ?? "Recorded")
+                                    </small>
+                                </div>
+                            }
+                            else
+                            {
+                                <form asp-controller="Review" asp-action="Acknowledge" method="post" class="d-flex flex-column flex-sm-row gap-2">
+                                    <input type="hidden" name="reviewId" value="@review.Id" />
+                                    <input type="text" name="managerNote" class="form-control form-control-sm" placeholder="Enter manager internal note or action taken (e.g., Extended study hall hours, Spoke to faculty)..." required />
+                                    <button type="submit" class="btn btn-primary btn-sm fw-semibold text-nowrap">
+                                        ✔ Acknowledge & Record Action
+                                    </button>
+                                </form>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
